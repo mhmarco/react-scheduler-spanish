@@ -12,6 +12,9 @@ export const browserZones = [
 export const inBrowserZone = <T>(zone: string, run: () => T): T => {
   const before = process.env.TZ;
   process.env.TZ = zone;
+  if (Intl.DateTimeFormat().resolvedOptions().timeZone !== zone) {
+    throw new Error(`The test runner did not switch to ${zone}: run zone tests in the child_process pool.`);
+  }
   try {
     return run();
   } finally {
