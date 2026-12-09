@@ -1,4 +1,4 @@
-import dayjs from "dayjs";
+import { gridNow } from "@/utils/gridTime";
 import {
   fonts,
   headerMonthHeight,
@@ -35,7 +35,7 @@ export const drawMonthsInMiddle = (
         width,
         height: headerWeekHeight,
         textYPos: middleRowTextYPos,
-        label: dayjs().month(index).format("MMMM").toUpperCase(),
+        label: gridNow().month(index).format("MMMM").toUpperCase(),
         font: fonts.bottomRow.number
       },
       theme

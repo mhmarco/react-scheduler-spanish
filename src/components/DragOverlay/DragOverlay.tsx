@@ -1,5 +1,5 @@
 import { FC, useEffect, useState, useMemo, useCallback } from "react";
-import dayjs from "dayjs";
+import { gridDayjs } from "@/utils/gridTime";
 import { getTileTextColor } from "@/utils/getTileTextColor";
 import { formatTimeOfDay } from "@/utils/formatTimeOfDay";
 import { boxHeight, leftColumnWidth, subcontractSeparatorHeight } from "@/constants";
@@ -229,7 +229,7 @@ const DragOverlay: FC<DragOverlayProps> = ({
   // Format time labels for drop indicator
   const formatTimeLabel = () => {
     if (!dropTarget) return "";
-    const start = `${dayjs(dropTarget.startDate).format("MMM D")}, ${formatTimeOfDay(dropTarget.startDate, hourFormat)}`;
+    const start = `${gridDayjs(dropTarget.startDate).format("MMM D")}, ${formatTimeOfDay(dropTarget.startDate, hourFormat)}`;
     const end = formatTimeOfDay(dropTarget.endDate, hourFormat);
     return `${start} - ${end}`;
   };
@@ -313,12 +313,12 @@ const DragOverlay: FC<DragOverlayProps> = ({
           <StyledConflictList>
             {dropTarget.conflicts!.map((conflict: ConflictDetails, index: number) => {
               // Check if events span different days
-              const dragStartDay = dayjs(dropTarget.startDate).format("YYYY-MM-DD");
-              const dragEndDay = dayjs(dropTarget.endDate).format("YYYY-MM-DD");
-              const existingStartDay = dayjs(conflict.event.startDate).format("YYYY-MM-DD");
-              const existingEndDay = dayjs(conflict.event.endDate).format("YYYY-MM-DD");
-              const conflictStartDay = dayjs(conflict.conflictStart).format("YYYY-MM-DD");
-              const conflictEndDay = dayjs(conflict.conflictEnd).format("YYYY-MM-DD");
+              const dragStartDay = gridDayjs(dropTarget.startDate).format("YYYY-MM-DD");
+              const dragEndDay = gridDayjs(dropTarget.endDate).format("YYYY-MM-DD");
+              const existingStartDay = gridDayjs(conflict.event.startDate).format("YYYY-MM-DD");
+              const existingEndDay = gridDayjs(conflict.event.endDate).format("YYYY-MM-DD");
+              const conflictStartDay = gridDayjs(conflict.conflictStart).format("YYYY-MM-DD");
+              const conflictEndDay = gridDayjs(conflict.conflictEnd).format("YYYY-MM-DD");
               
               const dragSpansMultipleDays = dragStartDay !== dragEndDay;
               const existingSpansMultipleDays = existingStartDay !== existingEndDay;
@@ -326,27 +326,27 @@ const DragOverlay: FC<DragOverlayProps> = ({
               
               // Format times with dates if needed
               const newEventStart = dragSpansMultipleDays
-                ? `${dayjs(dropTarget.startDate).format("MMM D")}, ${formatTimeOfDay(dropTarget.startDate, hourFormat)}`
+                ? `${gridDayjs(dropTarget.startDate).format("MMM D")}, ${formatTimeOfDay(dropTarget.startDate, hourFormat)}`
                 : formatTimeOfDay(dropTarget.startDate, hourFormat);
               const newEventEnd = dragSpansMultipleDays
-                ? `${dayjs(dropTarget.endDate).format("MMM D")}, ${formatTimeOfDay(dropTarget.endDate, hourFormat)}`
+                ? `${gridDayjs(dropTarget.endDate).format("MMM D")}, ${formatTimeOfDay(dropTarget.endDate, hourFormat)}`
                 : formatTimeOfDay(dropTarget.endDate, hourFormat);
 
               const existingEventStart = existingSpansMultipleDays
-                ? `${dayjs(conflict.event.startDate).format("MMM D")}, ${formatTimeOfDay(conflict.event.startDate, hourFormat)}`
+                ? `${gridDayjs(conflict.event.startDate).format("MMM D")}, ${formatTimeOfDay(conflict.event.startDate, hourFormat)}`
                 : formatTimeOfDay(conflict.event.startDate, hourFormat);
               const existingEventEnd = existingSpansMultipleDays
-                ? `${dayjs(conflict.event.endDate).format("MMM D")}, ${formatTimeOfDay(conflict.event.endDate, hourFormat)}`
+                ? `${gridDayjs(conflict.event.endDate).format("MMM D")}, ${formatTimeOfDay(conflict.event.endDate, hourFormat)}`
                 : formatTimeOfDay(conflict.event.endDate, hourFormat);
 
               const conflictStartTime = conflictSpansMultipleDays
-                ? `${dayjs(conflict.conflictStart).format("MMM D")}, ${formatTimeOfDay(conflict.conflictStart, hourFormat)}`
+                ? `${gridDayjs(conflict.conflictStart).format("MMM D")}, ${formatTimeOfDay(conflict.conflictStart, hourFormat)}`
                 : formatTimeOfDay(conflict.conflictStart, hourFormat);
               const conflictEndTime = conflictSpansMultipleDays
-                ? `${dayjs(conflict.conflictEnd).format("MMM D")}, ${formatTimeOfDay(conflict.conflictEnd, hourFormat)}`
+                ? `${gridDayjs(conflict.conflictEnd).format("MMM D")}, ${formatTimeOfDay(conflict.conflictEnd, hourFormat)}`
                 : formatTimeOfDay(conflict.conflictEnd, hourFormat);
               
-              const conflictDate = !conflictSpansMultipleDays ? dayjs(conflict.conflictStart).format("MMM D") : "";
+              const conflictDate = !conflictSpansMultipleDays ? gridDayjs(conflict.conflictStart).format("MMM D") : "";
               
               // Determine which times are conflicting
               const dragStart = dropTarget.startDate.getTime();
@@ -488,7 +488,7 @@ const DragOverlay: FC<DragOverlayProps> = ({
                     {draggedEvent.subtitle && ` - ${draggedEvent.subtitle}`}
                   </StyledConflictEventTitle>
                   <StyledConflictDetail style={{ fontWeight: 600 }}>
-                    {dayjs(dropTarget.startDate).format("MMM D")}:{" "}
+                    {gridDayjs(dropTarget.startDate).format("MMM D")}:{" "}
                     {hasEventsBefore ? (
                       <span style={{ color: "#2E7D32", fontWeight: 700 }}>{dragStartTime}</span>
                     ) : (
@@ -516,18 +516,18 @@ const DragOverlay: FC<DragOverlayProps> = ({
             {/* Show nearby events */}
             {dropTarget.nearbyEvents.map((nearby: NearbyEventDetails, index: number) => {
               // Check if event spans multiple days
-              const eventStartDay = dayjs(nearby.event.startDate).format("YYYY-MM-DD");
-              const eventEndDay = dayjs(nearby.event.endDate).format("YYYY-MM-DD");
+              const eventStartDay = gridDayjs(nearby.event.startDate).format("YYYY-MM-DD");
+              const eventEndDay = gridDayjs(nearby.event.endDate).format("YYYY-MM-DD");
               const spansMultipleDays = eventStartDay !== eventEndDay;
               
               // Format times with dates
               const eventStart = spansMultipleDays
-                ? `${dayjs(nearby.event.startDate).format("MMM D")}, ${formatTimeOfDay(nearby.event.startDate, hourFormat)}`
+                ? `${gridDayjs(nearby.event.startDate).format("MMM D")}, ${formatTimeOfDay(nearby.event.startDate, hourFormat)}`
                 : formatTimeOfDay(nearby.event.startDate, hourFormat);
               const eventEnd = spansMultipleDays
-                ? `${dayjs(nearby.event.endDate).format("MMM D")}, ${formatTimeOfDay(nearby.event.endDate, hourFormat)}`
+                ? `${gridDayjs(nearby.event.endDate).format("MMM D")}, ${formatTimeOfDay(nearby.event.endDate, hourFormat)}`
                 : formatTimeOfDay(nearby.event.endDate, hourFormat);
-              const eventDate = dayjs(nearby.event.startDate).format("MMM D");
+              const eventDate = gridDayjs(nearby.event.startDate).format("MMM D");
               
               // Calculate gap in hours and minutes
               const gapHours = Math.floor(nearby.timeGap / (1000 * 60 * 60));

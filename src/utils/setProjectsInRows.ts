@@ -1,4 +1,4 @@
-import dayjs from "dayjs";
+import { gridDayjs } from "@/utils/gridTime";
 import { SchedulerProjectData } from "@/types/global";
 
 export const setProjectsInRows = (projects: SchedulerProjectData[]): SchedulerProjectData[][] => {
@@ -9,10 +9,10 @@ export const setProjectsInRows = (projects: SchedulerProjectData[]): SchedulerPr
       for (const row of rows) {
         let isColliding = false;
         for (let i = 0; i < row.length; i++) {
-          const projectStart = dayjs(project.startDate).startOf("day");
-          const projectEnd = dayjs(project.endDate).startOf("day");
-          const rowStart = dayjs(row[i].startDate).startOf("day");
-          const rowEnd = dayjs(row[i].endDate).startOf("day");
+          const projectStart = gridDayjs(project.startDate).startOf("day");
+          const projectEnd = gridDayjs(project.endDate).startOf("day");
+          const rowStart = gridDayjs(row[i].startDate).startOf("day");
+          const rowEnd = gridDayjs(row[i].endDate).startOf("day");
           if (
             projectStart.isBetween(rowStart, rowEnd, null, "[]") ||
             projectEnd.isBetween(rowStart, rowEnd, null, "[]") ||

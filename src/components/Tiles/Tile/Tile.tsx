@@ -1,6 +1,6 @@
 import { CSSProperties, FC, ReactNode, useRef } from "react";
 import { useTheme } from "styled-components";
-import dayjs from "dayjs";
+import { gridDayjs } from "@/utils/gridTime";
 import { useCalendar } from "@/context/CalendarProvider";
 import { formatTimeOfDay } from "@/utils/formatTimeOfDay";
 import { getDatesRange } from "@/utils/getDatesRange";
@@ -72,7 +72,7 @@ const Tile: FC<TileProps> = ({
   const { colors } = useTheme();
   const mouseDownPos = useRef<{ x: number; y: number } | null>(null);
 
-  const isSameDay = dayjs(data.startDate).isSame(dayjs(data.endDate), "day");
+  const isSameDay = gridDayjs(data.startDate).isSame(gridDayjs(data.endDate), "day");
   const isTour = data.eventType === ReservationType.Tour;
   const isTransfer = data.eventType === ReservationType.Transfer;
   const isOneDayEvent = isSameDay && (isTour || isTransfer);

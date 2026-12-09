@@ -8,7 +8,7 @@ import {
   useState,
   MutableRefObject
 } from "react";
-import dayjs from "dayjs";
+import { gridDayjs, gridNow, setGridNow } from "@/utils/gridTime";
 import { Calendar } from "@/components";
 import Overview from "@/components/Overview/Overview";
 import CalendarProvider, { useCalendar } from "@/context/CalendarProvider";
@@ -122,10 +122,12 @@ const Scheduler = forwardRef<SchedulerRef, SchedulerProps>(function Scheduler(
     draggableConfig,
     onTimeRangeSelect,
     onMultiTimeRangeSelect,
-    clickToAddConfig
+    clickToAddConfig,
+    now
   },
   ref
 ) {
+  setGridNow(now);
   const appConfig: Config = useMemo(
     () => ({
       zoom: 0,
@@ -144,7 +146,7 @@ const Scheduler = forwardRef<SchedulerRef, SchedulerProps>(function Scheduler(
   const outsideWrapperRef = useRef<HTMLDivElement>(null);
   const schedulerRef = useRef<SchedulerRef | null>(null);
   const [topBarWidth, setTopBarWidth] = useState(outsideWrapperRef.current?.clientWidth);
-  const defaultStartDate = useMemo(() => dayjs(startDate), [startDate]);
+  const defaultStartDate = useMemo(() => (startDate ? gridDayjs(startDate) : gridNow()), [startDate]);
   const [themeMode, setThemeMode] = useState<"light" | "dark">(appConfig.defaultTheme ?? "light");
   const toggleTheme = () => {
     themeMode === "light" ? setThemeMode("dark") : setThemeMode("light");

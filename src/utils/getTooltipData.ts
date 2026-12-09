@@ -1,4 +1,5 @@
 import dayjs from "dayjs";
+import { gridDayjs } from "@/utils/gridTime";
 import { weekWidth, boxHeight, dayWidth, zoom2ColumnWidth } from "@/constants";
 import { Day, Coords, SchedulerProjectData, TooltipData, ZoomLevel, ReservationType } from "@/types/global";
 import { formatTimeOfDay, HourFormat } from "./formatTimeOfDay";
@@ -34,7 +35,7 @@ export const getTooltipData = (
     zoom === 2
       ? Math.ceil((cursorPosition.x - 0.5 * currBoxWidth) / currBoxWidth)
       : Math.ceil(cursorPosition.x / currBoxWidth);
-  const focusedDate = dayjs(
+  const focusedDate = gridDayjs(
     `${startDate.year}-${startDate.month + 1}-${startDate.dayOfMonth}T${startDate.hour}:00:00`
   ).add(column - 1, timeUnit);
 
@@ -54,7 +55,7 @@ export const getTooltipData = (
     includeTakenHoursOnWeekendsInDayView
   );
 
-  const isOneDayEvent = dayjs(reservation.startDate).isSame(dayjs(reservation.endDate), "day");
+  const isOneDayEvent = gridDayjs(reservation.startDate).isSame(gridDayjs(reservation.endDate), "day");
 
   return {
     coords: { x: xPos, y: yPos },
@@ -63,9 +64,9 @@ export const getTooltipData = (
     disposition,
     reservationData: {
       startTime: formatTimeOfDay(reservation.startDate, hourFormat),
-      startDate: dayjs(reservation.startDate).format("MMM D, YYYY"),
+      startDate: gridDayjs(reservation.startDate).format("MMM D, YYYY"),
       endTime: formatTimeOfDay(reservation.endDate, hourFormat),
-      endDate: dayjs(reservation.endDate).format("MMM D, YYYY"),
+      endDate: gridDayjs(reservation.endDate).format("MMM D, YYYY"),
       client: reservation.subtitle ?? "",
       eventName: reservation.title,
       reservationType: reservation.eventType!,

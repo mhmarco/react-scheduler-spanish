@@ -1,4 +1,5 @@
 import dayjs from "dayjs";
+import { gridDayjs } from "@/utils/gridTime";
 import { boxHeight, tileYOffset } from "@/constants";
 import { TileProperties } from "@/types/global";
 import { getTileXAndWidth } from "./getTileXAndWidth";
@@ -21,15 +22,15 @@ export const getTileProperties = (
 
   switch (zoom) {
     case 2: {
-      parsedResourceStartDate = dayjs(resourceStartDate);
-      parsedResourceEndDate = dayjs(resourceEndDate);
-      parsedStartDate = dayjs(startDate).hour(rangeStartHour).minute(0);
-      parsedEndDate = dayjs(endDate).hour(rangeEndHour).minute(0);
+      parsedResourceStartDate = gridDayjs(resourceStartDate);
+      parsedResourceEndDate = gridDayjs(resourceEndDate);
+      parsedStartDate = gridDayjs(startDate).hour(rangeStartHour).minute(0);
+      parsedEndDate = gridDayjs(endDate).hour(rangeEndHour).minute(0);
       break;
     }
     default: {
-      parsedResourceStartDate = dayjs(resourceStartDate).hour(0).minute(0);
-      parsedResourceEndDate = dayjs(resourceEndDate).hour(23).minute(59);
+      parsedResourceStartDate = gridDayjs(resourceStartDate).hour(0).minute(0);
+      parsedResourceEndDate = gridDayjs(resourceEndDate).hour(23).minute(59);
       parsedStartDate = startDate;
       parsedEndDate = endDate;
       break;

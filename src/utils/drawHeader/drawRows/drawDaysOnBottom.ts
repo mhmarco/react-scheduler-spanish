@@ -1,4 +1,4 @@
-import dayjs from "dayjs";
+import { gridDayjs } from "@/utils/gridTime";
 import { Day } from "@/types/global";
 import {
   dayWidth,
@@ -27,7 +27,7 @@ export const drawDaysOnBottom = (
 
   for (let i = 0; i < cols; i++) {
     const day = parseDay(
-      dayjs(`${startDate.year}-${startDate.month + 1}-${startDate.dayOfMonth}`).add(i, "days")
+      gridDayjs(`${startDate.year}-${startDate.month + 1}-${startDate.dayOfMonth}`).add(i, "days")
     );
     // HOY marker in the primary (monthly) view (§22.3): a filled teal "HOY" pill replaces the day name over a teal
     // wash, with the day number teal-bold — so today is unmistakable.

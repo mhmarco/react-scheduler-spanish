@@ -90,6 +90,12 @@ export type SchedulerProps = {
   isLoading?: boolean;
   config?: Config;
   startDate?: string;
+  /**
+   * The grid's "now" on its UTC axis: a Date whose UTC fields are the wall time to show as now (today's column, the
+   * current hour, Hoy). Without it the grid uses the browser's own wall clock. Every Date the grid takes or hands back
+   * is on the same axis: its UTC fields are the wall time shown.
+   */
+  now?: () => Date;
   onRangeChange?: (range: ParsedDatesRange) => void;
   onTileClick?: (data: SchedulerProjectData) => void;
   /** Right-click on a tile; the browser's own menu is suppressed when this is set. */

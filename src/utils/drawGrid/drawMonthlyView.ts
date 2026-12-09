@@ -1,4 +1,4 @@
-import dayjs from "dayjs";
+import { gridDayjs, gridNow } from "@/utils/gridTime";
 import { Day } from "@/types/global";
 import { boxHeight, dayWidth } from "@/constants";
 import { Theme } from "@/styles";
@@ -18,11 +18,11 @@ export const drawMonthlyView = (
     const yOffset = getSeparatorOffset(i, separatorRowIndices);
 
     for (let y = 0; y <= cols; y++) {
-      const date = dayjs(`${startDate.year}-${startDate.month + 1}-${startDate.dayOfMonth}`).add(
+      const date = gridDayjs(`${startDate.year}-${startDate.month + 1}-${startDate.dayOfMonth}`).add(
         y,
         "days"
       );
-      const isCurrentDay = date.isSame(dayjs(), "day");
+      const isCurrentDay = date.isSame(gridNow(), "day");
       const isMonthStart = date.date() === 1;
       drawCell(
         ctx,

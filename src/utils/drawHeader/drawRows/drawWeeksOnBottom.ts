@@ -1,4 +1,4 @@
-import dayjs from "dayjs";
+import { gridDayjs, gridNow } from "@/utils/gridTime";
 import { Day } from "@/types/global";
 import {
   fontFamily,
@@ -27,12 +27,12 @@ export const drawWeeksOnBottom = (
   let xPos = 0;
 
   for (let i = 0; i < cols; i++) {
-    const week = dayjs(`${startDate.year}-${startDate.month + 1}-${startDate.dayOfMonth}`).add(
+    const week = gridDayjs(`${startDate.year}-${startDate.month + 1}-${startDate.dayOfMonth}`).add(
       i,
       "weeks"
     );
 
-    const isCurrWeek = week.isSame(dayjs(), "week");
+    const isCurrWeek = week.isSame(gridNow(), "week");
     drawRow(
       {
         ctx,

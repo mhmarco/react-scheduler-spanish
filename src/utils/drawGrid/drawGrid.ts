@@ -1,4 +1,4 @@
-import dayjs from "dayjs";
+import { gridDayjs } from "@/utils/gridTime";
 import { Day } from "@/types/global";
 import { boxHeight, canvasWrapperId, dayWidth, subcontractSeparatorHeight } from "@/constants";
 import { Theme } from "@/styles";
@@ -51,7 +51,7 @@ export const drawGrid = (
   // a per-cell segment first, but the band would otherwise break the line at each group row). Still on the canvas, so
   // it stays UNDER the DOM event tiles. Monthly view only. Height = the exact grid content (rows + separator offsets).
   if (zoom === 1) {
-    const base = dayjs(`${parsedStartDate.year}-${parsedStartDate.month + 1}-${parsedStartDate.dayOfMonth}`);
+    const base = gridDayjs(`${parsedStartDate.year}-${parsedStartDate.month + 1}-${parsedStartDate.dayOfMonth}`);
     const contentHeight = rows * boxHeight + separatorRowIndices.length * subcontractSeparatorHeight;
     ctx.strokeStyle = theme.mode === "dark" ? theme.colors.today : "#5C8374";
     ctx.setLineDash([]);

@@ -1,10 +1,6 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import dayjs from "dayjs";
-import weekOfYear from "dayjs/plugin/weekOfYear";
-import dayOfYear from "dayjs/plugin/dayOfYear";
-import isoWeek from "dayjs/plugin/isoWeek";
-import isBetween from "dayjs/plugin/isBetween";
-import duration from "dayjs/plugin/duration";
+import { gridDayjs, gridNow } from "@/utils/gridTime";
 import debounce from "lodash.debounce";
 import { Coords, ZoomLevel, allZoomLevel } from "@/types/global";
 import { isAvailableZoom } from "@/types/guards";
@@ -21,11 +17,6 @@ import {
 import { getCanvasWidth } from "@/utils/getCanvasWidth";
 import { calendarContext } from "./calendarContext";
 import { CalendarProviderProps } from "./types";
-dayjs.extend(weekOfYear);
-dayjs.extend(dayOfYear);
-dayjs.extend(isoWeek);
-dayjs.extend(isBetween);
-dayjs.extend(duration);
 
 type Direction = "back" | "forward" | "middle";
 
@@ -34,7 +25,7 @@ const CalendarProvider = ({
   children,
   isLoading,
   config,
-  defaultStartDate = dayjs(),
+  defaultStartDate = gridNow(),
   onRangeChange,
   handleToggleDisplayActiveUnits,
   onClearFilterData,
@@ -42,7 +33,7 @@ const CalendarProvider = ({
 }: CalendarProviderProps) => {
   const { zoom: configZoom, maxRecordsPerPage = 50 } = config;
   const [zoom, setZoom] = useState<ZoomLevel>(configZoom);
-  const [date, setDate] = useState(dayjs());
+  const [date, setDate] = useState(gridNow());
   const [jumpDate, setJumpDate] = useState<dayjs.Dayjs | null>(null);
   const [isInitialized, setIsInitialized] = useState(false);
   const [cols, setCols] = useState(getCols(zoom));
@@ -50,7 +41,7 @@ const CalendarProvider = ({
   const isPrevZoom = zoom !== 0;
   const range = useMemo(() => getParsedDatesRange(date, zoom), [date, zoom]);
   const startDate = getDatesRange(date, zoom).startDate;
-  const dayOfYear = dayjs(startDate).dayOfYear();
+  const dayOfYear = gridDayjs(startDate).dayOfYear();
   const parsedStartDate = parseDay(startDate);
   const outsideWrapper = useRef<HTMLElement | null>(null);
   // Set true for the one date change caused by a scroll-boundary loadMore, so the grid's directional slide skips it
@@ -127,7 +118,7 @@ const CalendarProvider = ({
             setDate((prev) => prev.add(offset, "days"));
             break;
           case "middle":
-            setDate(dayjs());
+            setDate(gridNow());
             break;
         }
         onRangeChange?.(range);
@@ -208,7 +199,7 @@ const CalendarProvider = ({
     // Update immediately (like next/prev/goToDate) — routing through loadMore added a 300ms debounce that made Hoy feel
     // laggy vs the rest and desynced its slide/reposition. Mark a center reposition; the [date] effect applies it.
     pendingRepositionRef.current = "middle";
-    setDate(dayjs());
+    setDate(gridNow());
     setJumpDate(null);
     onRangeChange?.(range);
   }, [isLoading, onRangeChange, range]);
@@ -219,7 +210,7 @@ const CalendarProvider = ({
 
       // Handle various input types and normalize to start of day
       // This ensures consistent behavior regardless of input format
-      const newDate = dayjs(targetDate).startOf("day");
+      const newDate = gridDayjs(targetDate).startOf("day");
       if (!newDate.isValid()) return;
 
       // Mark a center reposition; the [date] effect applies it after the redraw. Explicit nav ⇒ the slide plays.

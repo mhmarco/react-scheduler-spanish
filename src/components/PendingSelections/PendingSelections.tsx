@@ -1,5 +1,5 @@
 import { FC, useMemo, useState, useCallback, useRef, useEffect } from "react";
-import dayjs from "dayjs";
+import { gridDayjs, gridNow } from "@/utils/gridTime";
 import { TimeRangeSelectionData } from "@/hooks/types";
 import { PaginatedSchedulerData, ZoomLevel, Day } from "@/types/global";
 import { boxHeight, dayWidth, singleDayWidth, subcontractSeparatorHeight, zoom2ColumnWidth } from "@/constants";
@@ -50,7 +50,7 @@ const PendingSelections: FC<PendingSelectionsProps> = ({
 
   // Get base date from startDate
   const baseDate = useMemo(() => {
-    return dayjs()
+    return gridNow()
       .year(startDate.year)
       .month(startDate.month)
       .date(startDate.dayOfMonth)
@@ -77,8 +77,8 @@ const PendingSelections: FC<PendingSelectionsProps> = ({
       if (!found) return null;
 
       // Calculate X position based on date difference
-      const selectionStart = dayjs(selection.startDate);
-      const selectionEnd = dayjs(selection.endDate);
+      const selectionStart = gridDayjs(selection.startDate);
+      const selectionEnd = gridDayjs(selection.endDate);
 
       let cellsFromStart: number;
       let cellSpan: number;
@@ -121,8 +121,8 @@ const PendingSelections: FC<PendingSelectionsProps> = ({
   }, [selections, data, zoom, baseDate, cellWidth]);
 
   const formatDateRange = (start: Date, end: Date) => {
-    const startStr = dayjs(start).format("MMM D");
-    const endStr = dayjs(end).format("MMM D");
+    const startStr = gridDayjs(start).format("MMM D");
+    const endStr = gridDayjs(end).format("MMM D");
     return startStr === endStr ? startStr : `${startStr} - ${endStr}`;
   };
 

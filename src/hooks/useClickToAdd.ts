@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from "react";
-import dayjs from "dayjs";
+import { gridDayjs, gridNow } from "@/utils/gridTime";
 import { Coords } from "@/types/global";
 import {
   boxHeight,
@@ -93,7 +93,7 @@ export const useClickToAdd = ({
       const cellWidth = getCellWidth();
       const cellIndex = Math.floor(x / cellWidth);
 
-      const baseDate = dayjs()
+      const baseDate = gridNow()
         .year(startDate.year)
         .month(startDate.month)
         .date(startDate.dayOfMonth)
@@ -410,7 +410,7 @@ export const useClickToAdd = ({
       const rangeStartDate = getDateFromX(startX);
       // Set end date to 23:59:00 of the selected day for full-day coverage
       const rawEndDate = getDateFromX(endX);
-      const rangeEndDate = dayjs(rawEndDate).hour(23).minute(59).second(0).millisecond(0).toDate();
+      const rangeEndDate = gridDayjs(rawEndDate).hour(23).minute(59).second(0).millisecond(0).toDate();
 
       if (isSelectable && !isSelectable(resourceInfo.resourceId, rangeStartDate, rangeEndDate)) {
         setSelectionState("idle");

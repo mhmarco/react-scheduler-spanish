@@ -1,5 +1,5 @@
 import { createContext } from "react";
-import dayjs from "dayjs";
+import { gridNow } from "@/utils/gridTime";
 import { CalendarContextType } from "./types";
 
 export const calendarContext = createContext<CalendarContextType>({
@@ -18,7 +18,7 @@ export const calendarContext = createContext<CalendarContextType>({
   zoom: 0,
   isNextZoom: false,
   isPrevZoom: false,
-  date: dayjs(),
+  date: gridNow(),
   jumpDate: null,
   isLoading: false,
   cols: 0,
