@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { browserZones, inBrowserZone, utc } from "@/test/zones";
 import { SchedulerProjectData } from "@/types/global";
 import { getCellDate } from "./getCellDate";
+import { getPendingSelectionCells } from "./getPendingSelectionCells";
 import { getTileProperties } from "./getTileProperties";
 import { gridDayjs } from "./gridTime";
 import { parseDay } from "./dates";
@@ -95,5 +96,43 @@ describe("click to add (L29)", () => {
     expect(selectionOverlaps(start, end, utc(2026, 12, 14, 23, 59, 30).getTime(), utc(2026, 12, 14, 23, 59, 30).getTime())).toBe(true);
     expect(selectionOverlaps(start, end, utc(2026, 12, 13, 8).getTime(), start)).toBe(false);
     expect(selectionOverlaps(start, end, utc(2026, 12, 15).getTime(), utc(2026, 12, 15).getTime())).toBe(false);
+  });
+});
+
+describe("pending multi-select boxes", () => {
+  const openedMidDay = parseDay(gridDayjs(utc(2026, 12, 1, 14, 0)));
+  const daySelection = (cell: number) => {
+    const start = getCellDate(cell, 1, openedMidDay);
+    return { start, end: gridDayjs(start).endOf("day").toDate() };
+  };
+
+  it.each(browserZones)("draws a selection on day N in column N when the board opened mid-day, in a %s browser", (zone) => {
+    inBrowserZone(zone, () => {
+      const cells = [0, 1, 4, 9].map((n) => {
+        const { start, end } = daySelection(n);
+        return getPendingSelectionCells(start, end, 1, openedMidDay);
+      });
+      expect(cells).toEqual([0, 1, 4, 9].map((n) => ({ cellsFromStart: n, cellSpan: 1 })));
+    });
+  });
+
+  it.each(browserZones)("draws a week selection in its own week column, in a %s browser", (zone) => {
+    inBrowserZone(zone, () => {
+      const start = getCellDate(2, 0, openedMidDay);
+      const end = gridDayjs(start).endOf("day").toDate();
+      expect(getPendingSelectionCells(start, end, 0, openedMidDay)).toEqual({ cellsFromStart: 2, cellSpan: 1 });
+    });
+  });
+
+  it.each(browserZones)("keeps a moved selection on its new day from 00:00 to 23:59, in a %s browser", (zone) => {
+    inBrowserZone(zone, () => {
+      const { start, end } = daySelection(4);
+      const { cellsFromStart } = getPendingSelectionCells(start, end, 1, openedMidDay);
+      const movedStart = getCellDate(cellsFromStart + 2, 1, openedMidDay);
+      const movedEnd = new Date(movedStart.getTime() + (end.getTime() - start.getTime()));
+      expect(movedStart.toISOString()).toBe("2026-12-07T00:00:00.000Z");
+      expect(movedEnd.toISOString()).toBe("2026-12-07T23:59:59.999Z");
+      expect(getPendingSelectionCells(movedStart, movedEnd, 1, openedMidDay)).toEqual({ cellsFromStart: 6, cellSpan: 1 });
+    });
   });
 });

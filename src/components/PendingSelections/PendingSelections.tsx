@@ -1,5 +1,7 @@
 import { FC, useMemo, useState, useCallback, useRef, useEffect } from "react";
-import { gridDayjs, gridNow } from "@/utils/gridTime";
+import { gridDayjs } from "@/utils/gridTime";
+import { getCellDate } from "@/utils/getCellDate";
+import { getPendingSelectionCells } from "@/utils/getPendingSelectionCells";
 import { TimeRangeSelectionData } from "@/hooks/types";
 import { PaginatedSchedulerData, ZoomLevel, Day } from "@/types/global";
 import { boxHeight, dayWidth, singleDayWidth, subcontractSeparatorHeight, zoom2ColumnWidth } from "@/constants";
@@ -48,18 +50,6 @@ const PendingSelections: FC<PendingSelectionsProps> = ({
     }
   }, [zoom]);
 
-  // Get base date from startDate
-  const baseDate = useMemo(() => {
-    return gridNow()
-      .year(startDate.year)
-      .month(startDate.month)
-      .date(startDate.dayOfMonth)
-      .hour(startDate.hour)
-      .minute(0)
-      .second(0)
-      .millisecond(0);
-  }, [startDate]);
-
   // Calculate position for each selection
   const selectionPositions = useMemo(() => {
     return selections.map((selection, index) => {
@@ -76,30 +66,7 @@ const PendingSelections: FC<PendingSelectionsProps> = ({
 
       if (!found) return null;
 
-      // Calculate X position based on date difference
-      const selectionStart = gridDayjs(selection.startDate);
-      const selectionEnd = gridDayjs(selection.endDate);
-
-      let cellsFromStart: number;
-      let cellSpan: number;
-
-      switch (zoom) {
-        case 0: // Weeks
-          cellsFromStart = Math.floor(selectionStart.diff(baseDate, "days") / 7);
-          cellSpan = Math.max(1, Math.ceil(selectionEnd.diff(selectionStart, "days") / 7) + 1);
-          break;
-        case 1: // Days
-          cellsFromStart = selectionStart.diff(baseDate, "days");
-          cellSpan = Math.max(1, selectionEnd.diff(selectionStart, "days") + 1);
-          break;
-        case 2: // Hours
-          cellsFromStart = selectionStart.diff(baseDate, "hours");
-          cellSpan = Math.max(1, selectionEnd.diff(selectionStart, "hours") + 1);
-          break;
-        default:
-          cellsFromStart = 0;
-          cellSpan = 1;
-      }
+      const { cellsFromStart, cellSpan } = getPendingSelectionCells(selection.startDate, selection.endDate, zoom, startDate);
 
       const x = cellsFromStart * cellWidth;
       let sepCount = 0;
@@ -118,7 +85,7 @@ const PendingSelections: FC<PendingSelectionsProps> = ({
         height: boxHeight
       };
     });
-  }, [selections, data, zoom, baseDate, cellWidth]);
+  }, [selections, data, zoom, startDate, cellWidth]);
 
   const formatDateRange = (start: Date, end: Date) => {
     const startStr = gridDayjs(start).format("MMM D");
@@ -158,20 +125,8 @@ const PendingSelections: FC<PendingSelectionsProps> = ({
 
   // Calculate date from X position
   const getDateFromX = useCallback(
-    (x: number): Date => {
-      const cellIndex = Math.floor(x / cellWidth);
-      switch (zoom) {
-        case 0:
-          return baseDate.add(cellIndex * 7, "days").toDate();
-        case 1:
-          return baseDate.add(cellIndex, "days").toDate();
-        case 2:
-          return baseDate.add(cellIndex, "hours").toDate();
-        default:
-          return baseDate.toDate();
-      }
-    },
-    [zoom, baseDate, cellWidth]
+    (x: number): Date => getCellDate(Math.floor(x / cellWidth), zoom, startDate),
+    [zoom, startDate, cellWidth]
   );
 
   // Handle drag start
