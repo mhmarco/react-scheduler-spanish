@@ -1,4 +1,4 @@
-import dayjs from "dayjs";
+import { gridDayjs, gridNow } from "@/utils/gridTime";
 import { Day } from "@/types/global";
 import { Theme } from "@/styles";
 import { boxHeight, zoom2ColumnWidth } from "@/constants";
@@ -14,20 +14,20 @@ export const drawHourlyView = (
   theme: Theme,
   separatorRowIndices: number[] = []
 ) => {
-  const date = dayjs(`${startDate.year}-${startDate.month + 1}-${startDate.dayOfMonth + 1}`);
+  const date = gridDayjs(`${startDate.year}-${startDate.month + 1}-${startDate.dayOfMonth + 1}`);
   for (let i = 0; i < rows; i++) {
     const yOffset = getSeparatorOffset(i, separatorRowIndices);
 
     for (let j = 0; j <= cols; j++) {
       let hour;
       if (j === Math.floor(cols / 2)) {
-        hour = dayjs();
+        hour = gridNow();
       } else if (j > Math.floor(cols / 2)) {
-        hour = dayjs().add(j - Math.floor(cols / 2), "hours");
+        hour = gridNow().add(j - Math.floor(cols / 2), "hours");
       } else {
-        hour = dayjs().subtract(Math.floor(cols / 2) - i, "hours");
+        hour = gridNow().subtract(Math.floor(cols / 2) - i, "hours");
       }
-      const isCurrentHour = date.isSame(dayjs(), "day") && hour.isSame(dayjs(), "hour");
+      const isCurrentHour = date.isSame(gridNow(), "day") && hour.isSame(gridNow(), "hour");
       drawCell(
         ctx,
         j * zoom2ColumnWidth + zoom2ColumnWidth / 2 - 0.5,

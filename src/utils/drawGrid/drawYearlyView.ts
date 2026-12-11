@@ -1,4 +1,4 @@
-import dayjs from "dayjs";
+import { gridDayjs, gridNow } from "@/utils/gridTime";
 import { boxHeight, singleDayWidth, subcontractSeparatorHeight, weekWidth } from "@/constants";
 import { Day } from "@/types/global";
 import { Theme } from "@/styles";
@@ -21,11 +21,11 @@ export const drawYearlyView = (
     rows * boxHeight + separatorRowIndices.length * subcontractSeparatorHeight;
 
   for (let i = 0; i <= cols; i++) {
-    const week = dayjs(`${startDate.year}-${startDate.month + 1}-${startDate.dayOfMonth}`).add(
+    const week = gridDayjs(`${startDate.year}-${startDate.month + 1}-${startDate.dayOfMonth}`).add(
       i,
       "weeks"
     );
-    const isCurrWeek = week.isSame(dayjs(), "week");
+    const isCurrWeek = week.isSame(gridNow(), "week");
 
     for (let y = 0; y < rows; y++) {
       const yOffset = getSeparatorOffset(y, separatorRowIndices);

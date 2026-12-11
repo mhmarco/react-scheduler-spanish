@@ -1,5 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from "react";
-import dayjs from "dayjs";
+import { gridDayjs } from "@/utils/gridTime";
+import { getCellDate } from "@/utils/getCellDate";
+import { selectionOverlaps } from "@/utils/selectionOverlaps";
 import { Coords } from "@/types/global";
 import {
   boxHeight,
@@ -90,28 +92,7 @@ export const useClickToAdd = ({
    */
   const getDateFromX = useCallback(
     (x: number): Date => {
-      const cellWidth = getCellWidth();
-      const cellIndex = Math.floor(x / cellWidth);
-
-      const baseDate = dayjs()
-        .year(startDate.year)
-        .month(startDate.month)
-        .date(startDate.dayOfMonth)
-        .hour(startDate.hour)
-        .minute(0)
-        .second(0)
-        .millisecond(0);
-
-      switch (zoom) {
-        case 0:
-          return baseDate.add(cellIndex * 7, "days").toDate();
-        case 1:
-          return baseDate.add(cellIndex, "days").toDate();
-        case 2:
-          return baseDate.add(cellIndex, "hours").toDate();
-        default:
-          return baseDate.toDate();
-      }
+      return getCellDate(Math.floor(x / getCellWidth()), zoom, startDate);
     },
     [zoom, startDate, getCellWidth]
   );
@@ -204,7 +185,7 @@ export const useClickToAdd = ({
 
           // Check for overlap: two ranges overlap if one starts before the other ends
           // and the other starts before the first one ends
-          if (selStart < eventEnd && selEnd > eventStart) {
+          if (selectionOverlaps(selStart, selEnd, eventStart, eventEnd)) {
             // Calculate overlap period
             const conflictStart = new Date(Math.max(selStart, eventStart));
             const conflictEnd = new Date(Math.min(selEnd, eventEnd));
@@ -408,9 +389,8 @@ export const useClickToAdd = ({
 
       // Get the dates from grid position
       const rangeStartDate = getDateFromX(startX);
-      // Set end date to 23:59:00 of the selected day for full-day coverage
       const rawEndDate = getDateFromX(endX);
-      const rangeEndDate = dayjs(rawEndDate).hour(23).minute(59).second(0).millisecond(0).toDate();
+      const rangeEndDate = gridDayjs(rawEndDate).endOf("day").toDate();
 
       if (isSelectable && !isSelectable(resourceInfo.resourceId, rangeStartDate, rangeEndDate)) {
         setSelectionState("idle");

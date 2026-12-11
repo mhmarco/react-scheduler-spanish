@@ -1,5 +1,6 @@
 import { FC, useMemo, useRef, useState } from "react";
 import dayjs from "dayjs";
+import { gridDayjs, gridNow } from "@/utils/gridTime";
 import { useCalendar } from "@/context/CalendarProvider";
 import { useLanguage } from "@/context/LocaleProvider";
 import { getDatesRange } from "@/utils/getDatesRange";
@@ -40,11 +41,11 @@ const Overview: FC = () => {
 
   // Localized month abbreviations (respects the dayjs locale set by LocaleProvider from config.lang).
   const months = useMemo(
-    () => Array.from({ length: 12 }, (_, i) => dayjs().month(i).format("MMM").toUpperCase()),
+    () => Array.from({ length: 12 }, (_, i) => gridNow().month(i).format("MMM").toUpperCase()),
     [lang]
   );
 
-  const today = useMemo(() => dayjs().startOf("day"), []);
+  const today = useMemo(() => gridNow().startOf("day"), []);
   const { domainStart, domainEnd, domainDays } = useMemo(() => {
     const start = today.subtract(3, "month").startOf("month");
     const end = today.add(9, "month").endOf("month");
@@ -77,13 +78,13 @@ const Overview: FC = () => {
     // Per-week event count. Whole-range yearCounts when the host supplies it, else the loaded data.
     if (yearCounts && yearCounts.length) {
       for (const pt of yearCounts) {
-        const i = weekOf(dayjs(pt.date));
+        const i = weekOf(gridDayjs(pt.date));
         if (i >= 0) counts[i] += pt.count;
       }
     } else {
       for (const row of data ?? []) {
         for (const seg of row.data ?? []) {
-          const i = weekOf(dayjs(seg.startDate));
+          const i = weekOf(gridDayjs(seg.startDate));
           if (i >= 0) counts[i] += 1;
         }
       }

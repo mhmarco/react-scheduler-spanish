@@ -1,4 +1,5 @@
 import dayjs from "dayjs";
+import { gridNow } from "@/utils/gridTime";
 import { Day, ZoomLevel } from "@/types/global";
 import { dayWidth, singleDayWidth } from "@/constants";
 
@@ -13,7 +14,7 @@ export const getColumnGeometry = (
 ): { x: number; width: number } | null => {
   if (zoom === 2) return null;
   const cellWidth = zoom === 0 ? singleDayWidth * 7 : dayWidth;
-  const baseDate = dayjs()
+  const baseDate = gridNow()
     .year(startDate.year)
     .month(startDate.month)
     .date(startDate.dayOfMonth)

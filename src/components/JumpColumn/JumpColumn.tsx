@@ -1,5 +1,5 @@
 import { FC, useMemo } from "react";
-import dayjs from "dayjs";
+import { gridNow } from "@/utils/gridTime";
 import { Day, ZoomLevel } from "@/types/global";
 import { useCalendar } from "@/context/CalendarProvider";
 import { getColumnGeometry } from "@/utils/getColumnGeometry";
@@ -16,7 +16,7 @@ type JumpColumnProps = {
 const JumpColumn: FC<JumpColumnProps> = ({ zoom, startDate }) => {
   const { cols, jumpDate } = useCalendar();
   const geometry = useMemo(() => {
-    if (!jumpDate || jumpDate.isSame(dayjs(), "day")) return null;
+    if (!jumpDate || jumpDate.isSame(gridNow(), "day")) return null;
     return getColumnGeometry(jumpDate, zoom, startDate, cols);
   }, [jumpDate, zoom, startDate, cols]);
 

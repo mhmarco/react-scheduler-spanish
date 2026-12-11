@@ -1,5 +1,5 @@
 import { FC, useState } from "react";
-import dayjs from "dayjs";
+import { gridDayjs } from "@/utils/gridTime";
 import { ConfigFormValues } from "@/types/global";
 import { formFieldsIds } from "@/constants";
 import {
@@ -37,7 +37,7 @@ const ConfigPanel: FC<ConfigPanelProps> = ({ values, onSubmit }) => {
 
     setInputValues((prev) => ({
       ...prev,
-      startDate: value ? dayjs(value).format("YYYY-MM-DD") : undefined
+      startDate: value ? gridDayjs(value).format("YYYY-MM-DD") : undefined
     }));
   };
 

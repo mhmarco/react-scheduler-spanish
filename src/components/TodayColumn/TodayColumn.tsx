@@ -1,5 +1,5 @@
 import { FC, useMemo } from "react";
-import dayjs from "dayjs";
+import { gridNow } from "@/utils/gridTime";
 import { Day, ZoomLevel } from "@/types/global";
 import { useCalendar } from "@/context/CalendarProvider";
 import { getColumnGeometry } from "@/utils/getColumnGeometry";
@@ -15,7 +15,7 @@ type TodayColumnProps = {
 const TodayColumn: FC<TodayColumnProps> = ({ zoom, startDate }) => {
   const { cols } = useCalendar();
   const geometry = useMemo(
-    () => getColumnGeometry(dayjs(), zoom, startDate, cols),
+    () => getColumnGeometry(gridNow(), zoom, startDate, cols),
     [zoom, startDate, cols]
   );
 

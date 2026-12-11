@@ -1,4 +1,4 @@
-import dayjs from "dayjs";
+import { gridDayjs } from "@/utils/gridTime";
 import { dayWidth, fontFamily, headerMonthHeight, monthsInYear, topRowTextYPos } from "@/constants";
 import { Day } from "@/types/global";
 import { Theme } from "@/styles";
@@ -9,7 +9,7 @@ const labelGap = " ".repeat(98);
 
 export const drawMonthsOnTop = (ctx: CanvasRenderingContext2D, startDate: Day, theme: Theme) => {
   const yPos = 0;
-  const anchor = dayjs(`${startDate.year}-${startDate.month + 1}-${startDate.dayOfMonth}`);
+  const anchor = gridDayjs(`${startDate.year}-${startDate.month + 1}-${startDate.dayOfMonth}`);
   let xPos = -startDate.dayOfMonth * dayWidth + dayWidth;
 
   for (let i = 0; i < monthsInYear; i++) {

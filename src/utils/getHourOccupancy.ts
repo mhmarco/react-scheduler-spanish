@@ -1,4 +1,5 @@
 import dayjs from "dayjs";
+import { gridDayjs } from "@/utils/gridTime";
 import { OccupancyData, SchedulerProjectData } from "@/types/global";
 import { minutesInHour } from "@/constants";
 
@@ -8,11 +9,11 @@ export const getHourOccupancy = (
 ): OccupancyData => {
   let minutes = 0;
   occupancy.forEach((item) => {
-    const startHour = dayjs(item.startDate).hour();
-    const endHour = dayjs(item.endDate).hour();
+    const startHour = gridDayjs(item.startDate).hour();
+    const endHour = gridDayjs(item.endDate).hour();
     const tooltipHour = focusedDate.hour();
-    const endMinutes = dayjs(item.endDate).minute();
-    const startMinutes = dayjs(item.startDate).minute();
+    const endMinutes = gridDayjs(item.endDate).minute();
+    const startMinutes = gridDayjs(item.startDate).minute();
     if (startHour < tooltipHour && endHour > tooltipHour) {
       // Tooltip hour is contained in the event
       minutes += minutesInHour;

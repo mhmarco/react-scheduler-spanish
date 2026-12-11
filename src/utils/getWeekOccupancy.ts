@@ -1,4 +1,5 @@
 import dayjs from "dayjs";
+import { gridDayjs } from "@/utils/gridTime";
 import { businessDays } from "@/constants";
 import { OccupancyData, SchedulerProjectData, TimeUnits, ZoomLevel } from "@/types/global";
 import { getDuration } from "./getDuration";
@@ -13,11 +14,11 @@ export const getWeekOccupancy = (
   const focusedWeek = focusedDate.isoWeek();
 
   const getHoursAndMinutes: TimeUnits[] = occupancy.map((item) => {
-    const startWeekNum = dayjs(item.startDate).isoWeek();
-    const startDateDayNum = dayjs(item.startDate).isoWeekday();
+    const startWeekNum = gridDayjs(item.startDate).isoWeek();
+    const startDateDayNum = gridDayjs(item.startDate).isoWeekday();
 
-    const endWeekNum = dayjs(item.endDate).isoWeek();
-    const endDateDayNum = dayjs(item.endDate).isoWeekday();
+    const endWeekNum = gridDayjs(item.endDate).isoWeek();
+    const endDateDayNum = gridDayjs(item.endDate).isoWeekday();
 
     const { hours: itemHours, minutes: itemMinutes } = getDuration(item.occupancy);
 
@@ -31,7 +32,7 @@ export const getWeekOccupancy = (
       const minutes =
         endDateDayNum > businessDays ? businessDays * itemMinutes : endDateDayNum * itemMinutes;
       return { hours, minutes };
-    } else if (dayjs(focusedDate).isBetween(item.startDate, item.endDate)) {
+    } else if (gridDayjs(focusedDate).isBetween(item.startDate, item.endDate)) {
       return { hours: businessDays * itemHours, minutes: businessDays * itemMinutes };
     }
     return { hours: 0, minutes: 0 };

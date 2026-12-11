@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from "react";
-import dayjs from "dayjs";
+import { gridDayjs, gridNow } from "@/utils/gridTime";
 import { SchedulerProjectData, Coords } from "@/types/global";
 import { boxHeight, dayWidth, singleDayWidth, zoom2ColumnWidth } from "@/constants";
 import { adjustYForSeparators } from "@/utils/adjustYForSeparators";
@@ -110,7 +110,7 @@ export const useDragAndDrop = ({
 
       // Convert cell index to date based on zoom
       let snappedDate: Date;
-      const baseDate = dayjs()
+      const baseDate = gridNow()
         .year(startDate.year)
         .month(startDate.month)
         .date(startDate.dayOfMonth)
@@ -216,7 +216,7 @@ export const useDragAndDrop = ({
       const nearbyEvents: NearbyEventDetails[] = [];
       const dragStart = startDate.getTime();
       const dragEnd = endDate.getTime();
-      const dragDay = dayjs(startDate).format("YYYY-MM-DD");
+      const dragDay = gridDayjs(startDate).format("YYYY-MM-DD");
 
       // Find the target resource in the unfiltered base data
       const targetResource = conflictCheckData.find((r: any) => r.id === resourceId);
@@ -244,9 +244,9 @@ export const useDragAndDrop = ({
         const eventEnd = existingEvent.endDate.getTime();
         
         // Check if event is on the same day (check both start and end dates)
-        const eventStartDay = dayjs(existingEvent.startDate).format("YYYY-MM-DD");
-        const eventEndDay = dayjs(existingEvent.endDate).format("YYYY-MM-DD");
-        const dragEndDay = dayjs(endDate).format("YYYY-MM-DD");
+        const eventStartDay = gridDayjs(existingEvent.startDate).format("YYYY-MM-DD");
+        const eventEndDay = gridDayjs(existingEvent.endDate).format("YYYY-MM-DD");
+        const dragEndDay = gridDayjs(endDate).format("YYYY-MM-DD");
         
         // Event is on same day if any part of either event overlaps with the same calendar day
         const isOnSameDay = 
@@ -254,8 +254,8 @@ export const useDragAndDrop = ({
           eventEndDay === dragDay ||
           eventStartDay === dragEndDay ||
           eventEndDay === dragEndDay ||
-          (dayjs(existingEvent.startDate).isBefore(startDate, "day") && 
-           dayjs(existingEvent.endDate).isAfter(endDate, "day"));
+          (gridDayjs(existingEvent.startDate).isBefore(startDate, "day") && 
+           gridDayjs(existingEvent.endDate).isAfter(endDate, "day"));
 
         if (!isOnSameDay) continue;
 
@@ -312,9 +312,9 @@ export const useDragAndDrop = ({
         newEndDate = event.endDate;
       } else {
         // Preserve event duration and calculate new dates
-        const duration = dayjs(event.endDate).diff(event.startDate);
+        const duration = gridDayjs(event.endDate).diff(event.startDate);
         newStartDate = snapPosition.snappedDate;
-        newEndDate = dayjs(newStartDate).add(duration, "milliseconds").toDate();
+        newEndDate = gridDayjs(newStartDate).add(duration, "milliseconds").toDate();
       }
 
       // Find resource ID and capacity from resource index

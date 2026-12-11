@@ -1,11 +1,6 @@
-import dayjs from "dayjs";
-import isSameOrBefore from "dayjs/plugin/isSameOrBefore";
-import isSameOrAfter from "dayjs/plugin/isSameOrAfter";
+import { gridDayjs } from "@/utils/gridTime";
 import { SchedulerData, SchedulerProjectData } from "@/types/global";
 import { setProjectsInRows } from "./setProjectsInRows";
-
-dayjs.extend(isSameOrBefore);
-dayjs.extend(isSameOrAfter);
 
 type ProjectsData = [projectsPerPerson: SchedulerProjectData[][][], rowsPerPerson: number[]];
 
@@ -20,8 +15,8 @@ const layoutForPerson = (personData: SchedulerProjectData[]): SchedulerProjectDa
   if (cached) return cached;
 
   const sortedProjects = [...personData].sort((a, b) => {
-    const startA = dayjs(a.startDate);
-    const startB = dayjs(b.startDate);
+    const startA = gridDayjs(a.startDate);
+    const startB = gridDayjs(b.startDate);
     const dayDiff = startA.startOf("day").diff(startB.startOf("day"), "day");
     return dayDiff !== 0 ? dayDiff : startA.diff(startB);
   });

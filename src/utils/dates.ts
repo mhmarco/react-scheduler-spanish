@@ -1,4 +1,5 @@
 import dayjs from "dayjs";
+import { gridDayjs, gridNow } from "@/utils/gridTime";
 import { Day } from "@/types/global";
 
 export const daysInYear = (year: number) =>
@@ -10,7 +11,7 @@ export const getIsBusinessDay = (date: dayjs.Dayjs) => {
 };
 
 export const getDaysInMonths = (date: Day, iterator: number) =>
-  dayjs(`${date.year}-${date.month + 1}-${date.dayOfMonth}`)
+  gridDayjs(`${date.year}-${date.month + 1}-${date.dayOfMonth}`)
     .add(iterator, "months")
     .daysInMonth();
 
@@ -23,7 +24,7 @@ export const parseDay = (data: dayjs.Dayjs): Day => {
     month: data.month(),
     monthName: data.format("MMMM"),
     isBusinessDay: getIsBusinessDay(data),
-    isCurrentDay: data.isSame(dayjs(), "day"),
+    isCurrentDay: data.isSame(gridNow(), "day"),
     year: parseInt(data.format("YYYY"))
   };
 };

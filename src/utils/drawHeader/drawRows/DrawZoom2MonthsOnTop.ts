@@ -1,4 +1,4 @@
-import dayjs from "dayjs";
+import { gridDayjs } from "@/utils/gridTime";
 import {
   fonts,
   hoursInDay,
@@ -17,7 +17,7 @@ export const drawZoom2MonthsOnTop = (
   theme: Theme
 ) => {
   const daysInRange = Math.ceil(cols / hoursInDay);
-  const startDay = dayjs(`${startDate.year}-${startDate.month + 1}-${startDate.dayOfMonth}`);
+  const startDay = gridDayjs(`${startDate.year}-${startDate.month + 1}-${startDate.dayOfMonth}`);
   const endDate = startDay.add(daysInRange - 1, "days");
   const startMonth = startDay.month();
   const endMonth = endDate.add(1, "day").month();
@@ -26,10 +26,10 @@ export const drawZoom2MonthsOnTop = (
   let xPos = 0.5 * zoom2ColumnWidth;
 
   for (let i = 0; i < monthsInRange; i++) {
-    const startDateHour = dayjs(
+    const startDateHour = gridDayjs(
       `${startDate.year}-${startDate.month + 1}-${startDate.dayOfMonth}T${startDate.hour}:00:00`
     );
-    const firstDayOfAMonth = dayjs(`${startDate.year}-${startDate.month + i + 1}-01T:23:59:59`);
+    const firstDayOfAMonth = gridDayjs(`${startDate.year}-${startDate.month + i + 1}-01T:23:59:59`);
     const lastDayOfAMonth = firstDayOfAMonth.endOf("month");
     const monthLabel = lastDayOfAMonth.format("MMMM").toUpperCase();
 
